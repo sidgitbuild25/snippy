@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Positioning Tool</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #232636;
+      --border: #2e3347;
+      --accent: #6c63ff;
+      --accent-light: #8b84ff;
+      --text: #e8eaf6;
+      --text-muted: #7b82a6;
+      --success: #4caf94;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-light), #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      max-width: 680px;
+      margin: 0 auto 32px;
+    }
+
+    .steps {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .step-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+
+    .step-dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 0 4px rgba(108,99,255,0.2);
+    }
+
+    .step-dot.done {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+      border-radius: 2px;
+      max-width: 80px;
+    }
+
+    .step-line.done { background: var(--success); }
+
+    .step-labels {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .step-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-align: center;
+      flex: 1;
+    }
+
+    .step-label.active { color: var(--accent-light); font-weight: 600; }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      max-width: 680px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .card .subtitle {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    /* Form */
+    .field { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 0.925rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      resize: vertical;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+    }
+
+    textarea { min-height: 140px; }
+    textarea.tall { min-height: 240px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-size: 0.925rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-light);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(108,99,255,0.4);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .btn-copy {
+      background: var(--surface2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      padding: 6px 14px;
+    }
+
+    .btn-copy:hover { color: var(--text); border-color: var(--text-muted); }
+    .btn-copy.copied { color: var(--success); border-color: var(--success); }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    /* Q&A section */
+    .qa-item {
+      margin-bottom: 20px;
+    }
+
+    .qa-item .q-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 8px;
+      line-height: 1.4;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .qa-item .q-num {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Results */
+    .result-section {
+      margin-bottom: 28px;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .result-header h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-light);
+    }
+
+    .result-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      font-size: 0.875rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .result-box::-webkit-scrollbar { width: 6px; }
+    .result-box::-webkit-scrollbar-track { background: transparent; }
+    .result-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* Spinner */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Loading overlay */
+    .loading-state {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .loading-state .big-spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    .loading-state p {
+      color: var(--text-muted);
+      font-size: 0.925rem;
+    }
+
+    .loading-state .dots::after {
+      content: '';
+      animation: dots 1.4s steps(4, end) infinite;
+    }
+
+    @keyframes dots {
+      0%   { content: ''; }
+      25%  { content: '.'; }
+      50%  { content: '..'; }
+      75%  { content: '...'; }
+    }
+
+    /* Error */
+    .error-msg {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      margin-top: 16px;
+    }
+
+    /* Tag */
+    .tag {
+      display: inline-block;
+      background: rgba(108,99,255,0.15);
+      color: var(--accent-light);
+      border: 1px solid rgba(108,99,255,0.3);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Hidden */
+    .hidden { display: none !important; }
+
+    @media (max-width: 520px) {
+      .card { padding: 20px 16px; }
+      header h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Resume Positioning Tool</h1>
+  <p>AI-powered resume tailoring — from job description to interview-ready resume</p>
+</header>
+
+<!-- Progress -->
+<div class="progress-wrap">
+  <div class="steps">
+    <div class="step-dot active" id="dot-1">1</div>
+    <div class="step-line" id="line-1"></div>
+    <div class="step-dot" id="dot-2">2</div>
+    <div class="step-line" id="line-2"></div>
+    <div class="step-dot" id="dot-3">3</div>
+    <div class="step-line" id="line-3"></div>
+    <div class="step-dot" id="dot-4">4</div>
+  </div>
+  <div class="step-labels">
+    <span class="step-label active" id="lbl-1">Job Details</span>
+    <span class="step-label" id="lbl-2">Your Answers</span>
+    <span class="step-label" id="lbl-3">Your Resume</span>
+    <span class="step-label" id="lbl-4">Results</span>
+  </div>
+</div>
+
+<!-- Step 1: Job Details -->
+<div class="card" id="step-1">
+  <h2>Tell me about the role</h2>
+  <p class="subtitle">Enter the company name and paste the full job description. The more detail you provide, the better the tailoring.</p>
+
+  <div class="field">
+    <label for="company">Company Name</label>
+    <input type="text" id="company" placeholder="e.g. Stripe, Acme Corp, Google" />
+  </div>
+
+  <div class="field">
+    <label for="job-desc">Job Description</label>
+    <textarea id="job-desc" class="tall" placeholder="Paste the full job description here..."></textarea>
+  </div>
+
+  <div id="error-1" class="error-msg hidden"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" id="btn-analyze">
+      Analyze Role
+    </button>
+  </div>
+</div>
+
+<!-- Step 2: Questions -->
+<div class="card hidden" id="step-2">
+  <h2>A few questions about you</h2>
+  <p class="subtitle">Based on the role at <strong id="company-display"></strong>, answer these questions to help position you best. Be specific — include numbers, names, and examples where you can.</p>
+
+  <div id="questions-container"></div>
+
+  <div id="error-2" class="error-msg hidden"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" id="btn-back-1">Back</button>
+    <button class="btn btn-primary" id="btn-next-resume">Next: Add Resume</button>
+  </div>
+</div>
+
+<!-- Step 3: Baseline Resume -->
+<div class="card hidden" id="step-3">
+  <h2>Paste your current resume</h2>
+  <p class="subtitle">Paste your existing resume below. Plain text is fine — we'll rewrite it from scratch, tailored to this role.</p>
+
+  <div class="field">
+    <label for="baseline-resume">Current Resume</label>
+    <textarea id="baseline-resume" class="tall" placeholder="Paste your resume content here (plain text is fine)..."></textarea>
+  </div>
+
+  <div id="error-3" class="error-msg hidden"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" id="btn-back-2">Back</button>
+    <button class="btn btn-primary" id="btn-generate">
+      Generate Tailored Resume
+    </button>
+  </div>
+</div>
+
+<!-- Step 4: Loading -->
+<div class="card hidden" id="step-loading">
+  <div class="loading-state">
+    <div class="big-spinner"></div>
+    <p>Analyzing your profile and tailoring your resume<span class="dots"></span></p>
+    <p style="margin-top:8px;font-size:0.8rem;color:var(--text-muted)">This takes 15–30 seconds</p>
+  </div>
+</div>
+
+<!-- Step 4: Results -->
+<div class="card hidden" id="step-4">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+    <h2 style="margin:0">Your Positioning Package</h2>
+    <span class="tag">Ready</span>
+  </div>
+  <p class="subtitle">Here's your tailored positioning strategy and resume for <strong id="company-display-result"></strong>.</p>
+
+  <div class="result-section">
+    <div class="result-header">
+      <h3>Positioning Strategy</h3>
+      <button class="btn btn-copy" id="copy-strategy">Copy</button>
+    </div>
+    <div class="result-box" id="result-strategy"></div>
+  </div>
+
+  <div class="result-section">
+    <div class="result-header">
+      <h3>Tailored Resume</h3>
+      <button class="btn btn-copy" id="copy-resume">Copy</button>
+    </div>
+    <div class="result-box" id="result-resume"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-ghost" id="btn-start-over">Start Over</button>
+    <button class="btn btn-primary" id="btn-download">Download Resume</button>
+  </div>
+</div>
+
+<script>
+  // State
+  const state = {
+    company: '',
+    jobDescription: '',
+    questions: [],
+    answers: [],
+    baselineResume: '',
+    positioningStrategy: '',
+    tailoredResume: '',
+  };
+
+  // Elements
+  const steps = [null, 'step-1', 'step-2', 'step-3', 'step-4'];
+  let currentStep = 1;
+
+  function showStep(n) {
+    ['step-1','step-2','step-3','step-loading','step-4'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(n === 'loading' ? 'step-loading' : `step-${n}`).classList.remove('hidden');
+    if (typeof n === 'number') {
+      currentStep = n;
+      updateProgress(n);
+    }
+  }
+
+  function updateProgress(active) {
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById(`dot-${i}`);
+      const lbl = document.getElementById(`lbl-${i}`);
+      dot.classList.remove('active', 'done');
+      lbl.classList.remove('active');
+      if (i < active) { dot.classList.add('done'); dot.innerHTML = '✓'; }
+      else if (i === active) { dot.classList.add('active'); dot.innerHTML = i; lbl.classList.add('active'); }
+      else { dot.innerHTML = i; }
+      if (i < 4) {
+        const line = document.getElementById(`line-${i}`);
+        line.classList.toggle('done', i < active);
+      }
+    }
+  }
+
+  function showError(stepNum, msg) {
+    const el = document.getElementById(`error-${stepNum}`);
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function clearError(stepNum) {
+    document.getElementById(`error-${stepNum}`).classList.add('hidden');
+  }
+
+  function setLoading(btn, loading, label) {
+    if (loading) {
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span>${label}`;
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = label;
+    }
+  }
+
+  // Step 1 → 2: Analyze job
+  document.getElementById('btn-analyze').addEventListener('click', async () => {
+    clearError(1);
+    const company = document.getElementById('company').value.trim();
+    const jobDesc = document.getElementById('job-desc').value.trim();
+
+    if (!company) { showError(1, 'Please enter the company name.'); return; }
+    if (jobDesc.length < 50) { showError(1, 'Please paste the full job description (at least 50 characters).'); return; }
+
+    state.company = company;
+    state.jobDescription = jobDesc;
+
+    const btn = document.getElementById('btn-analyze');
+    setLoading(btn, true, 'Analyzing...');
+
+    try {
+      const res = await fetch('/api/questions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company, job_description: jobDesc }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || 'Failed to generate questions');
+      }
+
+      const data = await res.json();
+      state.questions = data.questions;
+
+      // Build Q&A form
+      document.getElementById('company-display').textContent = company;
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+      state.questions.forEach((q, i) => {
+        const div = document.createElement('div');
+        div.className = 'qa-item';
+        div.innerHTML = `
+          <div class="q-label"><span class="q-num">${i + 1}</span><span>${escapeHtml(q)}</span></div>
+          <textarea id="answer-${i}" placeholder="Your answer..." rows="3"></textarea>
+        `;
+        container.appendChild(div);
+      });
+
+      showStep(2);
+    } catch (e) {
+      showError(1, e.message || 'Something went wrong. Check your API key and try again.');
+    } finally {
+      setLoading(btn, false, 'Analyze Role');
+    }
+  });
+
+  // Step 2 back
+  document.getElementById('btn-back-1').addEventListener('click', () => showStep(1));
+
+  // Step 2 → 3
+  document.getElementById('btn-next-resume').addEventListener('click', () => {
+    clearError(2);
+    const answers = state.questions.map((_, i) => document.getElementById(`answer-${i}`).value.trim());
+    const empty = answers.filter(a => !a).length;
+    if (empty > 0) {
+      showError(2, `Please answer all ${state.questions.length} questions before continuing.`);
+      return;
+    }
+    state.answers = answers;
+    showStep(3);
+  });
+
+  // Step 3 back
+  document.getElementById('btn-back-2').addEventListener('click', () => showStep(2));
+
+  // Step 3 → 4: Generate
+  document.getElementById('btn-generate').addEventListener('click', async () => {
+    clearError(3);
+    const resume = document.getElementById('baseline-resume').value.trim();
+    if (resume.length < 100) {
+      showError(3, 'Please paste your full resume (at least 100 characters).');
+      return;
+    }
+    state.baselineResume = resume;
+
+    const btn = document.getElementById('btn-generate');
+    setLoading(btn, true, 'Generating...');
+    showStep('loading');
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          company: state.company,
+          job_description: state.jobDescription,
+          questions: state.questions,
+          answers: state.answers,
+          baseline_resume: resume,
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || 'Failed to generate resume');
+      }
+
+      const data = await res.json();
+      state.positioningStrategy = data.positioning_strategy || '';
+      state.tailoredResume = data.tailored_resume || '';
+
+      document.getElementById('company-display-result').textContent = state.company;
+      document.getElementById('result-strategy').textContent = state.positioningStrategy;
+      document.getElementById('result-resume').textContent = state.tailoredResume;
+
+      showStep(4);
+    } catch (e) {
+      showStep(3);
+      showError(3, e.message || 'Something went wrong generating your resume. Please try again.');
+    } finally {
+      setLoading(btn, false, 'Generate Tailored Resume');
+    }
+  });
+
+  // Copy buttons
+  function makeCopyBtn(btnId, getText) {
+    document.getElementById(btnId).addEventListener('click', async function() {
+      try {
+        await navigator.clipboard.writeText(getText());
+        this.textContent = 'Copied!';
+        this.classList.add('copied');
+        setTimeout(() => { this.textContent = 'Copy'; this.classList.remove('copied'); }, 2000);
+      } catch (e) {
+        this.textContent = 'Failed';
+        setTimeout(() => { this.textContent = 'Copy'; }, 2000);
+      }
+    });
+  }
+
+  makeCopyBtn('copy-strategy', () => state.positioningStrategy);
+  makeCopyBtn('copy-resume', () => state.tailoredResume);
+
+  // Download
+  document.getElementById('btn-download').addEventListener('click', () => {
+    const blob = new Blob([state.tailoredResume], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `resume-${state.company.toLowerCase().replace(/\s+/g, '-')}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Start over
+  document.getElementById('btn-start-over').addEventListener('click', () => {
+    document.getElementById('company').value = '';
+    document.getElementById('job-desc').value = '';
+    document.getElementById('baseline-resume').value = '';
+    Object.assign(state, { company: '', jobDescription: '', questions: [], answers: [], baselineResume: '', positioningStrategy: '', tailoredResume: '' });
+    showStep(1);
+  });
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
